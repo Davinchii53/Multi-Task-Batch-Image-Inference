@@ -354,13 +354,14 @@ def run_concurrent_threads(
     device: torch.device,
     name: str = "Exp 2A: Concurrent Threads",
     use_amp: bool = True,
+    use_priority_queue: bool = True,
 ) -> ExperimentResult:
-    """Experiment 2A & 4A/4B: Multi-threaded PriorityQueue + CUDA Streams + Semaphore + Lock."""
+    """Experiment 2A & 4A/4B: Multi-threaded PriorityQueue/FIFO + CUDA Streams + Semaphore + Lock."""
     if device.type == "cuda":
         torch.cuda.empty_cache()
     reset_cuda_peak_stats(device)
 
-    pq: "queue.PriorityQueue[InferenceTask]" = queue.PriorityQueue()
+    task_q: Any = queue.PriorityQueue() if use_priority_queue else queue.Queue()
     gpu_semaphore = threading.Semaphore(config.max_gpu_workers)
     state_lock = threading.Lock()
 
@@ -371,15 +372,15 @@ def run_concurrent_threads(
     base_enqueue = time.perf_counter()
     for t in tasks:
         t.enqueue_time = base_enqueue
-        pq.put(t)
+        task_q.put(t)
     for w in range(config.num_threads):
-        pq.put(InferenceTask(priority=999999, seq_id=10**9 + w, task_id="STOP", image_paths=[], target_size=config.input_size))
+        task_q.put(InferenceTask(priority=999999, seq_id=10**9 + w, task_id="STOP", image_paths=[], target_size=config.input_size))
 
     def worker(worker_idx: int) -> None:
         nonlocal processed_total
         stream = torch.cuda.Stream(device=device) if device.type == "cuda" else None
         while True:
-            task = pq.get()
+            task = task_q.get()
             try:
                 if task.task_id == "STOP":
                     return
@@ -428,7 +429,7 @@ def run_concurrent_threads(
                         }
                     )
             finally:
-                pq.task_done()
+                task_q.task_done()
 
     threads = [
         threading.Thread(target=worker, args=(i,), name=f"InferThread-{i}")
@@ -457,9 +458,10 @@ def run_concurrent_threads(
     ]
     hp_first = bool(hp_lats) and (not lp_after_lead or hp_max_done <= max(lp_after_lead))
 
+    sched_label = "PriorityQueue" if use_priority_queue else "FIFO Queue"
     return ExperimentResult(
         name=name,
-        mode=f"{config.num_threads} threads | CUDA Streams | PriorityQueue",
+        mode=f"{config.num_threads} threads | CUDA Streams | {sched_label}",
         images_processed=processed_total,
         elapsed_sec=round(elapsed, 4),
         throughput_img_s=round(processed_total / max(elapsed, 1e-9), 2),
@@ -471,6 +473,7 @@ def run_concurrent_threads(
         high_priority_finished_first=hp_first,
         error_flag=len(error_log) > 0,
         details={
+            "scheduling_policy": "priority" if use_priority_queue else "fifo",
             "hp_task_count": len(hp_lats),
             "lp_task_count": len(lp_lats),
             "errors": error_log,

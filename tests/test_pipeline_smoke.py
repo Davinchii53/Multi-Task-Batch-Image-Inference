@@ -11,6 +11,7 @@ import torch
 
 from src.config import PipelineConfig
 from src.dataset import load_batch_with_isolation, prepare_benchmark_dataset
+from src.metrics import aggregate_experiment_trials
 from src.pipeline import (
     build_mixed_priority_tasks,
     execute_batch_with_oom_fallback,
@@ -106,6 +107,48 @@ class PipelineSmokeTests(unittest.TestCase):
         self.assertTrue(r4[0].details["count_matches_valid"])
         self.assertTrue(r4[1].oom_fallback_flag)
         self.assertEqual(r4[1].images_processed, 48)
+
+    def test_fifo_vs_priority_and_multi_trial_aggregation(self) -> None:
+        tasks_fifo = build_mixed_priority_tasks(
+            self.valid_paths,
+            high_prio_bs=self.cfg.high_priority_batch_size,
+            low_prio_bs=self.cfg.low_priority_batch_size,
+            target_size=self.cfg.input_size,
+            high_prio_task_count=3,
+        )
+        r_fifo = run_concurrent_threads(
+            self.model,
+            tasks_fifo,
+            self.cfg,
+            self.device,
+            name="Exp 2A-FIFO: Threads (FIFO)",
+            use_priority_queue=False,
+        )
+        self.assertEqual(r_fifo.images_processed, 24)
+        self.assertEqual(r_fifo.details["scheduling_policy"], "fifo")
+
+        tasks_prio = build_mixed_priority_tasks(
+            self.valid_paths,
+            high_prio_bs=self.cfg.high_priority_batch_size,
+            low_prio_bs=self.cfg.low_priority_batch_size,
+            target_size=self.cfg.input_size,
+            high_prio_task_count=3,
+        )
+        r_prio = run_concurrent_threads(
+            self.model,
+            tasks_prio,
+            self.cfg,
+            self.device,
+            name="Exp 2A-Prio: Threads (Priority)",
+            use_priority_queue=True,
+        )
+        self.assertEqual(r_prio.images_processed, 24)
+        self.assertEqual(r_prio.details["scheduling_policy"], "priority")
+
+        agg = aggregate_experiment_trials([r_fifo, r_prio])
+        self.assertEqual(agg.details["num_trials"], 2)
+        self.assertEqual(len(agg.details["trials"]), 2)
+        self.assertGreaterEqual(agg.details["elapsed_std_sec"], 0.0)
 
 
 if __name__ == "__main__":

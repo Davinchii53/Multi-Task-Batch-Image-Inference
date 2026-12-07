@@ -39,8 +39,8 @@
 
 ### Quick Commands
 ```bash
-# Run full Kaggle benchmark (CIFAR-10 download + ResNet-50 pretrained on GPU)
-python run_experiments.py --exp all --num-valid 1200
+# Run full Kaggle benchmark (3 trials, FIFO vs Priority + Exp 1-4 on GPU)
+python run_experiments.py --exp all --num-valid 1200 --trials 3
 
 # Offline local CPU smoke test (synthetic JPEGs, no pretrained weights download)
 python run_experiments.py --exp all --num-valid 32 --oom-size 64 --oom-batch-size 48 --synthetic-offline --no-pretrained --cpu
