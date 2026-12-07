@@ -25,7 +25,9 @@
 - [Project Plan & Deadlines](docs/project-plan.md) — Course context, deadlines (Dec 8 & Dec 23), rubric breakdown (Q1–Q4), Limited AI policy notes, and action plan.
 - [OS Foundations & Q1 Architecture](docs/os-foundations-and-architecture.md) — Core OS concepts behind AI inference, Q1 4-layer block diagram, Q2 concurrency vs. parallelism theory, Q3 OS memory/scheduling links, and Q4 synchronization & fault-tolerance primitives.
 - [Dataset & 4-Experiment Specification](docs/experiment-and-dataset-spec.md) — Confirmed 3-part dataset layout and step-by-step experimental design for Experiments 1–4.
-- [W.I.P. Foundation Report](docs/WIP_AoL_Report_Group12.docx) — 6-section AoL report skeleton (`a–f`) with `[TBD]` slots for Kaggle results.
+- [W.I.P. Foundation Report](docs/WIP_AoL_Report_Group12.docx) — 6-section AoL report (`a–f`) populated with Kaggle `Tesla T4` findings and embedded charts.
+- [Report Expansion Guide (Sections c–e)](docs/report-expansion-guide.md) — OS-theory talking points, exact Kaggle analysis angles, code walkthrough references, and Dec 23 submission checklist.
+- [Kaggle Tesla T4 Benchmark JSON](docs/figures/benchmark_results_tesla_t4.json) — Raw Kaggle `Tesla T4` telemetry alongside the 3 standalone PNG figures in `docs/figures/` (`q1_architecture_diagram.png`, `exp2_concurrency_vs_parallelism.png`, `exp3_optimization_ablation.png`).
 
 ## Pipeline Structure & Usage
 - `src/config.py` — Hardware/environment inspection and `PipelineConfig` (auto-detects `/kaggle/working`, pins single GPU `cuda:0`).

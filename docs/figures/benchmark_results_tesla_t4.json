@@ -1,0 +1,209 @@
+{
+  "timestamp": "2026-12-05 15:06:13",
+  "environment": {
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python_version": "3.13.16",
+    "cpu_count": 4,
+    "torch_version": "2.11.0+cu130",
+    "device": "cuda:0",
+    "cuda_available": true,
+    "cuda_device_count": 2,
+    "gpu_name": "Tesla T4",
+    "gpu_total_vram_mb": 14911.69,
+    "gpu_multi_processor_count": 40,
+    "cuda_version": "13.0",
+    "cudnn_version": 92700
+  },
+  "experiments": [
+    {
+      "name": "Exp 1: Baseline Sequential",
+      "mode": "1 thread | FP32 | grad ON",
+      "images_processed": 1200,
+      "elapsed_sec": 4.5427,
+      "throughput_img_s": 264.16,
+      "peak_allocated_mb": 10604.9,
+      "peak_reserved_mb": 10732.0,
+      "peak_nvidia_smi_mb": 10865.0,
+      "high_priority_avg_latency_ms": null,
+      "low_priority_avg_latency_ms": null,
+      "high_priority_finished_first": null,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "batch_size": 128,
+        "inference_mode": false,
+        "amp_fp16": false,
+        "empty_cache": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 2A: Concurrent Threads",
+      "mode": "2 threads | CUDA Streams | PriorityQueue",
+      "images_processed": 1200,
+      "elapsed_sec": 3.6356,
+      "throughput_img_s": 330.07,
+      "peak_allocated_mb": 763.98,
+      "peak_reserved_mb": 1224.0,
+      "peak_nvidia_smi_mb": 1403.0,
+      "high_priority_avg_latency_ms": 856.67,
+      "low_priority_avg_latency_ms": 2482.52,
+      "high_priority_finished_first": true,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "hp_task_count": 12,
+        "lp_task_count": 18,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 2B: Parallel Processes",
+      "mode": "2 processes (spawn) | multi-CUDA context",
+      "images_processed": 1200,
+      "elapsed_sec": 9.0876,
+      "throughput_img_s": 132.05,
+      "peak_allocated_mb": 487.92,
+      "peak_reserved_mb": 670.0,
+      "peak_nvidia_smi_mb": 1955.0,
+      "high_priority_avg_latency_ms": 511.51,
+      "low_priority_avg_latency_ms": 1895.91,
+      "high_priority_finished_first": true,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "note": "nvidia-smi captures combined VRAM of all spawned CUDA contexts",
+        "spawn_startup_sec": 4.9893,
+        "hp_task_count": 12,
+        "lp_task_count": 18,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 3: Stage 1 (FP32 + Grad)",
+      "mode": "FP32 | autograd ON | batch=128",
+      "images_processed": 1200,
+      "elapsed_sec": 4.1274,
+      "throughput_img_s": 290.74,
+      "peak_allocated_mb": 10623.15,
+      "peak_reserved_mb": 10776.0,
+      "peak_nvidia_smi_mb": 10955.0,
+      "high_priority_avg_latency_ms": null,
+      "low_priority_avg_latency_ms": null,
+      "high_priority_finished_first": null,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "batch_size": 128,
+        "inference_mode": false,
+        "amp_fp16": false,
+        "empty_cache": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 3: Stage 2 (+ inference_mode)",
+      "mode": "FP32 | inference_mode | batch=128",
+      "images_processed": 1200,
+      "elapsed_sec": 4.1011,
+      "throughput_img_s": 292.61,
+      "peak_allocated_mb": 1473.17,
+      "peak_reserved_mb": 2300.0,
+      "peak_nvidia_smi_mb": 2479.0,
+      "high_priority_avg_latency_ms": null,
+      "low_priority_avg_latency_ms": null,
+      "high_priority_finished_first": null,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "batch_size": 128,
+        "inference_mode": true,
+        "amp_fp16": false,
+        "empty_cache": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 3: Stage 3 (+ FP16 AMP & empty_cache)",
+      "mode": "FP16 AMP | inference_mode | tuned batch=64 | empty_cache",
+      "images_processed": 1200,
+      "elapsed_sec": 3.6163,
+      "throughput_img_s": 331.83,
+      "peak_allocated_mb": 506.17,
+      "peak_reserved_mb": 692.0,
+      "peak_nvidia_smi_mb": 871.0,
+      "high_priority_avg_latency_ms": null,
+      "low_priority_avg_latency_ms": null,
+      "high_priority_finished_first": null,
+      "error_flag": false,
+      "oom_fallback_flag": false,
+      "details": {
+        "batch_size": 64,
+        "inference_mode": true,
+        "amp_fp16": true,
+        "empty_cache": true,
+        "errors": []
+      }
+    },
+    {
+      "name": "Exp 4AB: Sync & Corrupt Input",
+      "mode": "2 threads | CUDA Streams | PriorityQueue",
+      "images_processed": 256,
+      "elapsed_sec": 1.1403,
+      "throughput_img_s": 224.5,
+      "peak_allocated_mb": 561.29,
+      "peak_reserved_mb": 1268.0,
+      "peak_nvidia_smi_mb": 1447.0,
+      "high_priority_avg_latency_ms": 284.83,
+      "low_priority_avg_latency_ms": 961.16,
+      "high_priority_finished_first": true,
+      "error_flag": true,
+      "oom_fallback_flag": false,
+      "details": {
+        "hp_task_count": 6,
+        "lp_task_count": 4,
+        "errors": [
+          {
+            "file": "corrupt_empty.jpg",
+            "path": "/kaggle/working/data/fault_test/corrupt_empty.jpg",
+            "error_type": "UnidentifiedImageError",
+            "message": "cannot identify image file '/kaggle/working/data/fault_test/corrupt_empty.jpg'"
+          },
+          {
+            "file": "corrupt_text.jpg",
+            "path": "/kaggle/working/data/fault_test/corrupt_text.jpg",
+            "error_type": "UnidentifiedImageError",
+            "message": "cannot identify image file '/kaggle/working/data/fault_test/corrupt_text.jpg'"
+          }
+        ],
+        "expected_valid_count": 256,
+        "count_matches_valid": true
+      }
+    },
+    {
+      "name": "Exp 4C: CUDA OOM Fallback",
+      "mode": "stress 512x512 batch=512",
+      "images_processed": 512,
+      "elapsed_sec": 8.0575,
+      "throughput_img_s": 63.54,
+      "peak_allocated_mb": 11663.46,
+      "peak_reserved_mb": 11730.0,
+      "peak_nvidia_smi_mb": 11909.0,
+      "high_priority_avg_latency_ms": null,
+      "low_priority_avg_latency_ms": null,
+      "high_priority_finished_first": null,
+      "error_flag": false,
+      "oom_fallback_flag": true,
+      "details": {
+        "simulated_cpu_oom": false,
+        "oom_events": [
+          {
+            "attempted_batch_size": 512,
+            "action": "empty_cache + halve batch_size to 256",
+            "error": "CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 14.56 GiB of which 3.68 GiB is free. Including non-PyTorch memory, this process has 10.88 GiB memory in use. Of the allocated memory 10.64 GiB is allocated by PyTorch, and 66.58 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+          }
+        ]
+      }
+    }
+  ]
+}
