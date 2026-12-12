@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 data/
-results/
+results/benchmark_results.json
+results/*.png
 .venv/
 venv/
